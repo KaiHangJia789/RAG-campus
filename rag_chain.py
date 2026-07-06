@@ -2,16 +2,16 @@
 
 """
 RAG-LangChain 问答链:
-        根据用户问题检索相关手册,使用Qwen 生成答案
+        根据用户问题检索相关手册，使用 DeepSeek 生成答案
 用法:
          python rag_chain.py "你的问题"
 """
 
 import sys
 import logging
+from langchain_openai import ChatOpenAI
 from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import DashScopeEmbeddings
-from langchain_community.chat_models import ChatTongyi
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.prompts import PromptTemplate
 import config_data as config
 
@@ -26,9 +26,10 @@ logger = logging.getLogger(__name__)
 def load_vector_store() :
     """加载已存储的 Chroma向量数据库"""
     #使用与存储时完全相同的嵌入模型
-    embeddings = DashScopeEmbeddings(
-        model = config.QWEN_EMBEDDING_MODEL,
-        dashscope_api_key=config.QWEN_API_KEY
+    embeddings = HuggingFaceEmbeddings(
+        model_name=config.BGE_MODEL_NAME,
+        model_kwargs={"device": config.BGE_DEVICE},
+        encode_kwargs={"normalize_embeddings": True},
     )
     try:
         vector_store = Chroma(
@@ -123,11 +124,12 @@ def main():
     prompt = build_prompt(context,question)
     logger.debug(f"提示词: {prompt[:200]}...")
 
-    #5.初始化LLM (使用Qwen)
-    llm = ChatTongyi(
-        model = config.QWEN_CHAT_MODEL,
-        dashscope_api_key = config.QWEN_API_KEY,
-        temperature = 0.1,#降低随机性
+    #5.初始化LLM (使用 DeepSeek)
+    llm = ChatOpenAI(
+        model=config.DEEPSEEK_CHAT_MODEL,
+        api_key=config.DEEPSEEK_API_KEY,
+        base_url=config.DEEPSEEK_BASE_URL,
+        temperature=0.1,
     )
 
     #6.生成答案

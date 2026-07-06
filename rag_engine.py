@@ -2,18 +2,19 @@
 
 import logging
 import os
+from dataclasses import dataclass
 from typing import List, Tuple, Optional
 
-import dashscope
+from langchain_openai import ChatOpenAI
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import DashScopeEmbeddings
-from langchain_community.chat_models import ChatTongyi
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_core.prompts import PromptTemplate
 
 import config_data as config
+import chart_generator
 
 from extract_table import extract_table_descriptions
 # 日志配置
@@ -23,15 +24,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# 关键：全局设置 dashscope API Key（确保所有调用都使用正确的 key）
-dashscope.api_key = config.QWEN_API_KEY
+
+# ============================================================
+# 数据结构
+# ============================================================
+
+@dataclass
+class AnswerResult:
+    """问答结果，包含可选的图表数据。便于未来扩展新字段。"""
+    answer: str
+    sources: str
+    pages: List[int]
+    chart_image: Optional[str] = None     # base64 PNG，前端用 st.image 渲染
+    chart_title: Optional[str] = None      # 图表标题
 
 
 def get_embeddings():
-    """获取嵌入模型 Qwen（使用 DashScope）"""
-    return DashScopeEmbeddings(
-        model=config.QWEN_EMBEDDING_MODEL,
-        dashscope_api_key=config.QWEN_API_KEY  # 正确参数名
+    """获取本地 BGE 中文嵌入模型（免费，无需 API）"""
+    return HuggingFaceEmbeddings(
+        model_name=config.BGE_MODEL_NAME,
+        model_kwargs={"device": config.BGE_DEVICE},
+        encode_kwargs={"normalize_embeddings": True},
     )
 
 
@@ -161,12 +174,9 @@ def generate_answer(llm, prompt: str) -> str:
     """调用 LLM 生成答案（支持流式输出）"""
     try:
         full_answer = ""
-        print("\n🤖 AI 回答：")
         for chunk in llm.stream(prompt):
             if chunk.content:
-                print(chunk.content, end="", flush=True)
                 full_answer += chunk.content
-        print()
         return full_answer
     except Exception as e:
         logger.error(f"LLM 调用失败: {e}")
@@ -174,38 +184,66 @@ def generate_answer(llm, prompt: str) -> str:
 
 
 def get_llm():
-    """获取 ChatTongyi 实例（使用 Qwen 模型）"""
-    return ChatTongyi(
-        model=config.QWEN_CHAT_MODEL,
-        dashscope_api_key=config.QWEN_API_KEY,   # 修正参数名
+    """获取 DeepSeek Chat 实例（OpenAI 兼容接口）"""
+    return ChatOpenAI(
+        model=config.DEEPSEEK_CHAT_MODEL,
+        api_key=config.DEEPSEEK_API_KEY,
+        base_url=config.DEEPSEEK_BASE_URL,
         temperature=0.1,
     )
 
 
 def format_sources(docs: List[Document]) -> str:
     """返回 (来源文本, 页码列表) 用于前端显示"""
-    scources = []
+    sources = []
     pages = set()
     for i, doc in enumerate(docs, 1):
         page = doc.metadata.get("page", "未知")
         source_file = doc.metadata.get("source", "学生手册")
-        scources.append(f"[来源{i}] {source_file} | 第 {page} 页")
+        sources.append(f"[来源{i}] {source_file} | 第 {page} 页")
         if page != "未知":
             pages.add(int(page))
-    return "\n".join(scources), sorted(pages)
+    return "\n".join(sources), sorted(pages)
 
-def answer_question(vector_store: Chroma, question: str,history: List[Tuple[str,str]] = None, k: int = 4) -> Tuple[str, str]:
+def answer_question(
+    vector_store: Chroma,
+    question: str,
+    history: List[Tuple[str, str]] = None,
+    k: int = 4,
+) -> AnswerResult:
     """
-    完整问答流程：检索 -> 生成答案 -> 返回 (答案, 引用文本)
+    完整问答流程：检索 -> 生成答案 -> (可选)图表生成 -> 返回 AnswerResult
     """
-    docs = retrieve_documents(vector_store, question, k)   
+    # 1. 检索
+    docs = retrieve_documents(vector_store, question, k)
     if not docs:
-        return "没找到相关的手册内容", "",[]
+        return AnswerResult(answer="没找到相关的手册内容", sources="", pages=[])
 
     context = "\n\n".join([doc.page_content for doc in docs])
-    prompt = build_prompt_with_history(context, question,history)
+    prompt = build_prompt_with_history(context, question, history)
 
+    # 2. 生成文字答案
     llm = get_llm()
     answer = generate_answer(llm, prompt)
-    scources,pages = format_sources(docs)
-    return answer, scources,pages
+    sources_text, pages = format_sources(docs)
+
+    # 3. 图表生成（非关键路径，失败不影响问答）
+    chart_image = None
+    chart_title = None
+    if chart_generator.should_generate(question):
+        try:
+            spec = chart_generator.extract_chart_spec(context, llm)
+            if spec:
+                chart_image = chart_generator.render_chart(spec)
+                chart_title = spec.title
+                logger.info(f"图表生成成功: {spec.chart_type} - {spec.title}")
+        except Exception as e:
+            logger.warning(f"图表生成失败（不影响问答）: {e}")
+
+    return AnswerResult(
+        answer=answer,
+        sources=sources_text,
+        pages=pages,
+        chart_image=chart_image,
+        chart_title=chart_title,
+    )

@@ -11,7 +11,7 @@ from typing import List
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import QianfanEmbeddingsEndpoint
+from langchain_huggingface import HuggingFaceEmbeddings
 
 import config_data as config
 
@@ -52,14 +52,13 @@ def split_text(text: str,chunk_size: int,chunk_overlap: int)->List[str]:
     return chunks
 
 def get_embedding():
-    """获取 embedding 模型"""
-    from langchain_community.embeddings import DashScopeEmbeddings
-    logger.info(f"使用 Qwen embedding 模型:{config.QWEN_EMBEDDING_MODEL}")
-    embeddings = DashScopeEmbeddings(
-        model = config.QWEN_EMBEDDING_MODEL,
-        
+    """获取本地 BGE 中文嵌入模型"""
+    logger.info(f"使用本地 Embedding 模型: {config.BGE_MODEL_NAME}")
+    return HuggingFaceEmbeddings(
+        model_name=config.BGE_MODEL_NAME,
+        model_kwargs={"device": config.BGE_DEVICE},
+        encode_kwargs={"normalize_embeddings": True},
     )
-    return embeddings
 
 
 def store_to_chroma(chunks: List[str],embeddings, persist_dir: str):

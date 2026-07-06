@@ -1,0 +1,58 @@
+{
+  "title": "我们的校训是什么",
+  "created_at": "2026-07-06 15:38",
+  "updated_at": "2026-07-06 15:52",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我们的校训是什么"
+    },
+    {
+      "role": "assistant",
+      "content": "手册中没有相关信息。",
+      "sources": "[来源1] student_hardbook.pdf | 第 268 页\n[来源2] student_hardbook.pdf | 第 1 页\n[来源3] student_hardbook.pdf | 第 281 页\n[来源4] student_hardbook.pdf | 第 274 页",
+      "pages": [
+        1,
+        268,
+        274,
+        281
+      ],
+      "chart_image": null,
+      "chart_title": null
+    },
+    {
+      "role": "user",
+      "content": "南工精神"
+    },
+    {
+      "role": "assistant",
+      "content": "手册中没有相关信息。",
+      "sources": "[来源1] student_hardbook.pdf | 第 264 页\n[来源2] student_hardbook.pdf | 第 1 页\n[来源3] student_hardbook.pdf | 第 217 页\n[来源4] student_hardbook.pdf | 第 268 页",
+      "pages": [
+        1,
+        217,
+        264,
+        268
+      ],
+      "chart_image": null,
+      "chart_title": null
+    },
+    {
+      "role": "user",
+      "content": "第一章总则的第一条是什么"
+    },
+    {
+      "role": "assistant",
+      "content": "手册中没有相关信息。",
+      "sources": "[来源1] student_hardbook.pdf | 第 158 页\n[来源2] student_hardbook.pdf | 第 99 页\n[来源3] student_hardbook.pdf | 第 165 页\n[来源4] student_hardbook.pdf | 第 159 页",
+      "pages": [
+        99,
+        158,
+        159,
+        165
+      ],
+      "chart_image": null,
+      "chart_title": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "单项奖学金获得的条件是什么，单项奖学金分为哪几级",
+  "created_at": "2026-07-06 16:31",
+  "updated_at": "2026-07-06 16:33",
+  "messages": [
+    {
+      "role": "user",
+      "content": "单项奖学金获得的条件是什么，单项奖学金分为哪几级"
+    },
+    {
+      "role": "assistant",
+      "content": "根据提供的《学生手册》内容，手册中仅提到了国家奖学金的评选条件、公示流程及异议处理方式，以及部分奖项的学分和等级对应关系（如“项目省级优秀奖或地厅级（校级）二等奖，学分1”和“获奖等级特等奖、一等奖，类别个人，省级以上100，市（校）级80，院级50”），但**并未明确说明“单项奖学金”的获得条件及其分级**。\n\n因此，手册中没有相关信息。",
+      "sources": "[来源1] student_hardbook.pdf | 第 185 页\n[来源2] student_hardbook.pdf | 第 134 页\n[来源3] student_hardbook.pdf | 第 147 页\n[来源4] student_hardbook.pdf | 第 185 页",
+      "pages": [
+        134,
+        147,
+        185
+      ],
+      "chart_image": null,
+      "chart_title": null
+    },
+    {
+      "role": "user",
+      "content": "学生公寓的违规电器有哪些"
+    },
+    {
+      "role": "assistant",
+      "content": "根据《南阳理工学院学生手册》第二十八条，学生公寓内的违规电器包括：\n\n（一）电热毯、电热锅、电热水壶、电夹板、吹风机及蒸蛋器等以及无自动断电保护装置的电器；  \n（二）电饭锅、微波炉、电磁炉等炊事用电器；  \n（三）电动车电池；  \n（四）400W以上的超功率电器（经允许安装的空调除外）；  \n（五）无国家3C认证的电器。",
+      "sources": "[来源1] student_hardbook.pdf | 第 246 页\n[来源2] student_hardbook.pdf | 第 248 页\n[来源3] student_hardbook.pdf | 第 249 页\n[来源4] student_hardbook.pdf | 第 250 页",
+      "pages": [
+        246,
+        248,
+        249,
+        250
+      ],
+      "chart_image": null,
+      "chart_title": null
+    }
+  ]
+}
